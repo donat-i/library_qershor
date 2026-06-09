@@ -1,0 +1,81 @@
+{% extends "layout/appLayout.html" %}
+
+{% block content %}
+
+<main>
+    <div class="container-fluid">
+        <h1 class="mt-4">Edit Book</h1>
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <div class="card-header">
+                        <h3 class="text-center font-weight-light my-2">Edit Book</h3>
+                    </div>
+
+                    <div class="card-body">
+                        <form method="post" action="/books/update">
+                            <input type="hidden" value="{{ book.id }}" name="id">
+                            <div class="form-group">
+                                <label class="small mb-1" >Title :</label>
+                                <input class="form-control py-4" name="title" type="text" value="{{book.title}}" placeholder="Enter title" />
+                            </div>
+                            <div class="form-group">
+                                <label class="small mb-1" >ISBN :</label>
+                                <input class="form-control py-4" name="isbn" type="text" value="{{book.isbn}}" placeholder="Enter isbn" />
+                            </div>
+                            <div class="form-group">
+                                <label for="category" class="small mb-1" >Category :</label>
+                                <select id="category" name="category_id" class="form-control">
+                                    <option>Select Category</option>
+                                    {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if category.id == book.category_id %} selected  {% endif %}>{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div id="authors">
+                                {% for a in book.authors %}
+
+                                <div class="form-group">
+                                    <label class="small mb-1" for="author{{a.id}}">Author 1</label>
+                                    <select class="form-control" name="authors[]" id="author{{a.id}}"required>
+                                        <option value="">Select Author</option>
+                                        {% for author in authors %}
+                                        <option value="{{ author.id }}"{% if author.id == a.id %} selected {% endif %}>{{ author.first_name }} {{ author.last_name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <button type="button" onclick="createAuthorElement()">Add another author</button>
+                            <br>
+                            <br>
+                            <br>
+                            <input class="btn btn-primary"  id="login" value="Update Book"
+                                   type="submit"/>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+</main>
+<script>
+    let author_n = 1
+    function createAuthorElement() {
+        author_n ++
+        let authorElement = document.createElement("div");
+        authorElement.innerHTML = '<label class="small mb-1" for="author' + author_n + '">Author ' + author_n + '</label>\n' +
+            '                                <select class="form-control" name="authors[]" id="author' + author_n + '" required>\n' +
+            '                                    <option value="">Select Author</option>\n' +
+            '                                    {% for author in authors %}\n' +
+            '                                    <option value="{{ author.id }}">{{ author.first_name }} {{ author.last_name }}\n' +
+            '                                    </option>\n' +
+            '                                    {% endfor %}\n' +
+            '                                </select>';
+        authorElement.setAttribute('class', 'form-group');
+        authorsEl = document.getElementById('authors')
+        authorsEl.appendChild(authorElement);
+    }
+</script>
+
+{% endblock %}
